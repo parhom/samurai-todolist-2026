@@ -1,17 +1,14 @@
+import { setAppStatusAC } from "@/app/app-slice"
+import { createAppSlice } from "@/common/utils"
+import { tasksApi } from "@/features/todolists/api/tasksApi"
+import type { DomainTask, UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
 import { createTodolistTC, deleteTodolistTC } from "@/features/todolists/model/todolists-slice"
-import { createSlice, nanoid } from "@reduxjs/toolkit"
-
-export type Task = {
-  id: string
-  title: string
-  isDone: boolean
-}
 
 export type TasksState = {
-  [key: string]: Task[]
+  [key: string]: DomainTask[]
 }
 
-export const tasksSlice = createSlice({
+export const tasksSlice = createAppSlice({
   name: "tasks",
   initialState: {} as TasksState,
   selectors: {
@@ -20,37 +17,99 @@ export const tasksSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(createTodolistTC.fulfilled, (state, action) => {
-        state[action.payload.id] = []
+        state[action.payload.todolist.id] = []
       })
       .addCase(deleteTodolistTC.fulfilled, (state, action) => {
         delete state[action.payload.id]
       })
   },
   reducers: (create) => ({
-    deleteTaskAC: create.reducer<{ todolistId: string; taskId: string }>((state, action) => {
-      const index = state[action.payload.todolistId].findIndex((todolist) => todolist.id === action.payload.taskId)
-      if (index !== -1) {
-        state[action.payload.todolistId].splice(index, 1)
-      }
-    }),
-    createTaskAC: create.reducer<{ todolistId: string; title: string }>((state, action) => {
-      state[action.payload.todolistId].unshift({ id: nanoid(), title: action.payload.title, isDone: false })
-    }),
-    changeTaskStatusAC: create.reducer<{ todolistId: string; taskId: string; isDone: boolean }>((state, action) => {
-      const task = state[action.payload.todolistId].find((todolist) => todolist.id === action.payload.taskId)
-      if (task) {
-        task.isDone = action.payload.isDone
-      }
-    }),
-    changeTaskTitleAC: create.reducer<{ todolistId: string; taskId: string; title: string }>((state, action) => {
-      const task = state[action.payload.todolistId].find((todolist) => todolist.id === action.payload.taskId)
-      if (task) {
-        task.title = action.payload.title
-      }
-    }),
+    fetchTasksTC: create.asyncThunk(
+      async (todolistId: string, { dispatch, rejectWithValue }) => {
+        try {
+          dispatch(setAppStatusAC({ status: "loading" }))
+          const tasks = await tasksApi.getTasks(todolistId)
+          dispatch(setAppStatusAC({ status: "succeeded" }))
+          return { todolistId, tasks }
+        } catch (error) {
+          dispatch(setAppStatusAC({ status: "failed" }))
+          return rejectWithValue(null)
+        }
+      },
+      {
+        fulfilled: (state, action) => {
+          state[action.payload.todolistId] = action.payload.tasks
+        },
+      },
+    ),
+    deleteTaskTC: create.asyncThunk(
+      async (payload: { todolistId: string; taskId: string }, { dispatch, rejectWithValue }) => {
+        try {
+          dispatch(setAppStatusAC({ status: "loading" }))
+          await tasksApi.deleteTask(payload)
+          dispatch(setAppStatusAC({ status: "succeeded" }))
+          return payload
+        } catch (error) {
+          dispatch(setAppStatusAC({ status: "failed" }))
+          return rejectWithValue(null)
+        }
+      },
+      {
+        fulfilled: (state, action) => {
+          const tasks = state[action.payload.todolistId]
+          const index = tasks.findIndex((task) => task.id === action.payload.taskId)
+          if (index !== -1) {
+            tasks.splice(index, 1)
+          }
+        },
+      },
+    ),
+    createTaskTC: create.asyncThunk(
+      async (payload: { todolistId: string; title: string }, { dispatch, rejectWithValue }) => {
+        try {
+          dispatch(setAppStatusAC({ status: "loading" }))
+          const task = await tasksApi.createTask(payload)
+          dispatch(setAppStatusAC({ status: "succeeded" }))
+          return { task }
+        } catch (error) {
+          dispatch(setAppStatusAC({ status: "failed" }))
+          return rejectWithValue(null)
+        }
+      },
+      {
+        fulfilled: (state, action) => {
+          state[action.payload.task.todolistId].unshift(action.payload.task)
+        },
+      },
+    ),
+    updateTaskTC: create.asyncThunk(
+      async (payload: { todolistId: string; taskId: string; domainModel: UpdateTaskModel }, thunkAPI) => {
+        const { todolistId, taskId, domainModel } = payload
+
+        try {
+          const task = await tasksApi.updateTask({ todolistId, taskId, model: domainModel })
+          return { task }
+        } catch (error) {
+          return thunkAPI.rejectWithValue(null)
+        }
+      },
+      {
+        fulfilled: (state, action) => {
+          const task = state[action.payload.task.todolistId].find((todolist) => todolist.id === action.payload.task.id)
+          if (task) {
+            if (task.title !== action.payload.task.title) {
+              task.title = action.payload.task.title
+            }
+            if (task.status !== action.payload.task.status) {
+              task.status = action.payload.task.status
+            }
+          }
+        },
+      },
+    ),
   }),
 })
 
 export const { selectTasks } = tasksSlice.selectors
-export const { deleteTaskAC, createTaskAC, changeTaskStatusAC, changeTaskTitleAC } = tasksSlice.actions
+export const { fetchTasksTC, deleteTaskTC, createTaskTC, updateTaskTC } = tasksSlice.actions
 export const tasksReducer = tasksSlice.reducer
