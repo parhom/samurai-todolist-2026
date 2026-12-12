@@ -1,13 +1,16 @@
 import { TaskStatus } from "@/common/enums/enums"
 import { useAppDispatch, useAppSelector } from "@/common/hooks"
 import { fetchTasksTC, selectTasks } from "@/features/todolists/model/tasks-slice"
+import type { DomainTodolist } from "@/features/todolists/model/todolists-slice"
 import List from "@mui/material/List"
-
-import { TodolistItemProps } from "@/features/todolists/ui/Todolists/TodolistItem/TodolistItem.tsx"
 import { TaskItem } from "@/features/todolists/ui/Todolists/TodolistItem/Tasks/TaskItem/TaskItem.tsx"
 import { useEffect } from "react"
 
-export const Tasks = ({ todolist }: TodolistItemProps) => {
+type Props = {
+  todolist: DomainTodolist
+}
+
+export const Tasks = ({ todolist }: Props) => {
   const { id, filter } = todolist
 
   const tasks = useAppSelector(selectTasks)
@@ -34,7 +37,7 @@ export const Tasks = ({ todolist }: TodolistItemProps) => {
       ) : (
         <List>
           {filteredTasks?.map((task) => {
-            return <TaskItem key={task.id} task={task} todolistId={id} />
+            return <TaskItem key={task.id} task={task} todolist={todolist} />
           })}
         </List>
       )}
