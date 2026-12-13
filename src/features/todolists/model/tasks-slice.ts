@@ -1,4 +1,4 @@
-import { setAppStatusAC } from "@/app/app-slice"
+import { setAppErrorAC, setAppStatusAC } from "@/app/app-slice"
 import { createAppSlice } from "@/common/utils"
 import { tasksApi } from "@/features/todolists/api/tasksApi"
 import type { DomainTask, UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
@@ -71,7 +71,8 @@ export const tasksSlice = createAppSlice({
           const task = await tasksApi.createTask(payload)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { task }
-        } catch (error) {
+        } catch (error: any) {
+          dispatch(setAppErrorAC({ error: error.response?.data?.errors?.[0]?.detail }))
           dispatch(setAppStatusAC({ status: "failed" }))
           return rejectWithValue(null)
         }
