@@ -1,6 +1,6 @@
 import { TaskPriority, TaskStatus } from "@/common/enums/enums"
 import { beforeEach, expect, test } from "vitest"
-import { tasksSlice, tasksReducer, deleteTaskTC, createTaskTC, type TasksState, updateTaskTC } from "../tasks-slice.ts"
+import { tasksReducer, deleteTaskTC, createTaskTC, type TasksState, updateTaskTC } from "../tasks-slice.ts"
 import { createTodolistTC, deleteTodolistTC } from "../todolists-slice.ts"
 
 let startState: TasksState = {}
@@ -66,16 +66,9 @@ beforeEach(() => {
 })
 
 test("array should be created for new todolist", () => {
-  const newTodolist = {
-    id: "new",
-    title: "New todolist",
-    addedAt: "string",
-    order: 0,
-  }
-  const endState = tasksReducer(
-    startState,
-    createTodolistTC.fulfilled({ todolist: newTodolist }, "requestId", newTodolist),
-  )
+  const title = "New todolist"
+  const todolist = { id: "todolistId3", title, addedAt: "", updatedAt: "", order: 0 }
+  const endState = tasksReducer(startState, createTodolistTC.fulfilled({ todolist }, "requestId", title))
 
   const keys = Object.keys(endState)
   const newKey = keys.find((k) => k !== "todolistId1" && k !== "todolistId2")
