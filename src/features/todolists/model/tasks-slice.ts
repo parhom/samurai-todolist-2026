@@ -1,5 +1,5 @@
 import { setAppStatusAC } from "@/app/app-slice"
-import { createAppSlice } from "@/common/utils"
+import { createAppSlice, handleServerError } from "@/common/utils"
 import { tasksApi } from "@/features/todolists/api/tasksApi"
 import type { DomainTask, UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
 import { createTodolistTC, deleteTodolistTC } from "@/features/todolists/model/todolists-slice"
@@ -32,6 +32,7 @@ export const tasksSlice = createAppSlice({
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { todolistId, tasks }
         } catch (error) {
+          handleServerError(error, dispatch)
           dispatch(setAppStatusAC({ status: "failed" }))
           return rejectWithValue(null)
         }
@@ -50,6 +51,7 @@ export const tasksSlice = createAppSlice({
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return payload
         } catch (error) {
+          handleServerError(error, dispatch)
           dispatch(setAppStatusAC({ status: "failed" }))
           return rejectWithValue(null)
         }
@@ -72,6 +74,7 @@ export const tasksSlice = createAppSlice({
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { task }
         } catch (error) {
+          handleServerError(error, dispatch)
           dispatch(setAppStatusAC({ status: "failed" }))
           return rejectWithValue(null)
         }
@@ -83,14 +86,18 @@ export const tasksSlice = createAppSlice({
       },
     ),
     updateTaskTC: create.asyncThunk(
-      async (payload: { todolistId: string; taskId: string; domainModel: UpdateTaskModel }, thunkAPI) => {
+      async (
+        payload: { todolistId: string; taskId: string; domainModel: UpdateTaskModel },
+        { dispatch, rejectWithValue },
+      ) => {
         const { todolistId, taskId, domainModel } = payload
 
         try {
           const task = await tasksApi.updateTask({ todolistId, taskId, model: domainModel })
           return { task }
         } catch (error) {
-          return thunkAPI.rejectWithValue(null)
+          handleServerError(error, dispatch)
+          return rejectWithValue(null)
         }
       },
       {

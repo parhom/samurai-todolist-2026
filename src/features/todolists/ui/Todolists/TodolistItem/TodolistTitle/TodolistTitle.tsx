@@ -1,15 +1,22 @@
 import { useAppDispatch } from "@/common/hooks"
-import { changeTodolistTitleTC, deleteTodolistTC } from "@/features/todolists/model/todolists-slice.ts"
+import {
+  changeTodolistTitleTC,
+  deleteTodolistTC,
+  type DomainTodolist,
+} from "@/features/todolists/model/todolists-slice.ts"
 import { EditableSpan } from "@/common/components/EditableSpan/EditableSpan.tsx"
 import IconButton from "@mui/material/IconButton"
 import DeleteIcon from "@mui/icons-material/Delete"
-import { TodolistItemProps } from "@/features/todolists/ui/Todolists/TodolistItem/TodolistItem.tsx"
 import styles from "./TodolistTitle.module.css"
 
-export const TodolistTitle = ({ todolist }: TodolistItemProps) => {
+type Props = {
+  todolist: DomainTodolist
+}
+
+export const TodolistTitle = ({ todolist }: Props) => {
   const dispatch = useAppDispatch()
 
-  const { id, title } = todolist
+  const { id, title, entityStatus } = todolist
 
   const changeTodolistTitle = (title: string) => {
     dispatch(changeTodolistTitleTC({ id, title }))
@@ -18,12 +25,15 @@ export const TodolistTitle = ({ todolist }: TodolistItemProps) => {
   const deleteTodolist = () => {
     dispatch(deleteTodolistTC({ id }))
   }
+
+  const isTodolistStatusLoading = entityStatus === "loading"
+
   return (
     <div className={styles.container}>
       <h3>
-        <EditableSpan value={title} onChange={changeTodolistTitle} />
+        <EditableSpan value={title} onChange={changeTodolistTitle} disabled={isTodolistStatusLoading} />
       </h3>
-      <IconButton onClick={deleteTodolist}>
+      <IconButton onClick={deleteTodolist} disabled={isTodolistStatusLoading}>
         <DeleteIcon />
       </IconButton>
     </div>
