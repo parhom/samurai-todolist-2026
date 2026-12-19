@@ -19,7 +19,8 @@ export const tasksApi = {
       .get<GetTasksResponse>(`/boards/${todolistId}/tasks`)
       .then((res) => res.data.data.map((task) => toDomainTask(task, todolistId)))
   },
-  createTask(todolistId: string, title: string) {
+  createTask(payload: { todolistId: string; title: string }) {
+    const { todolistId, title } = payload
     return instance
       .post<BaseResponse<ApiResource<TaskAttributes>>>(`/boards/${todolistId}/tasks`, {
         data: { type: "tasks", attributes: { title } },
@@ -29,10 +30,13 @@ export const tasksApi = {
   updateTask(payload: { todolistId: string; taskId: string; model: UpdateTaskModel }) {
     const { todolistId, taskId, model } = payload
     return instance
-      .patch(`/boards/${todolistId}/tasks/${taskId}`, { data: { type: "tasks", attributes: model } })
+      .patch<BaseResponse<ApiResource<TaskAttributes>>>(`/boards/${todolistId}/tasks/${taskId}`, {
+        data: { type: "tasks", attributes: model },
+      })
       .then((res) => toDomainTask(res.data.data, todolistId))
   },
-  deleteTask(todolistId: string, taskId: string) {
+  deleteTask(payload: { todolistId: string; taskId: string }) {
+    const { todolistId, taskId } = payload
     return instance.delete(`/boards/${todolistId}/tasks/${taskId}`).then((res) => res.status)
   },
 }

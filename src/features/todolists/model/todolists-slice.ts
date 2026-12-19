@@ -2,7 +2,7 @@ import { setAppStatusAC } from "@/app/app-slice"
 import type { RequestStatus } from "@/common/types"
 import { createAppSlice, handleServerError } from "@/common/utils"
 import { todolistsApi } from "@/features/todolists/api/todolistsApi"
-import type { Todolist } from "@/features/todolists/api/todolistsApi.types"
+import { type Todolist, todolistSchema } from "@/features/todolists/api/todolistsApi.types"
 
 export const todolistsSlice = createAppSlice({
   name: "todolists",
@@ -16,6 +16,7 @@ export const todolistsSlice = createAppSlice({
         try {
           dispatch(setAppStatusAC({ status: "loading" }))
           const todolists = await todolistsApi.getTodolists()
+          todolistSchema.array().parse(todolists)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { todolists }
         } catch (error) {
@@ -36,6 +37,7 @@ export const todolistsSlice = createAppSlice({
         try {
           dispatch(setAppStatusAC({ status: "loading" }))
           const todolist = await todolistsApi.createTodolist(title)
+          todolistSchema.parse(todolist)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { todolist }
         } catch (error) {
@@ -76,7 +78,8 @@ export const todolistsSlice = createAppSlice({
       async (payload: { id: string; title: string }, { dispatch, rejectWithValue }) => {
         try {
           dispatch(setAppStatusAC({ status: "loading" }))
-          await todolistsApi.changeTodolistTitle(payload)
+          const todolist = await todolistsApi.changeTodolistTitle(payload)
+          todolistSchema.parse(todolist)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return payload
         } catch (error) {

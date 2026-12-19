@@ -1,7 +1,7 @@
 import { setAppStatusAC } from "@/app/app-slice"
 import { createAppSlice, handleServerError } from "@/common/utils"
 import { tasksApi } from "@/features/todolists/api/tasksApi"
-import type { DomainTask, UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
+import { type DomainTask, domainTaskSchema, type UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
 import { createTodolistTC, deleteTodolistTC } from "@/features/todolists/model/todolists-slice"
 
 export type TasksState = {
@@ -29,6 +29,7 @@ export const tasksSlice = createAppSlice({
         try {
           dispatch(setAppStatusAC({ status: "loading" }))
           const tasks = await tasksApi.getTasks(todolistId)
+          domainTaskSchema.array().parse(tasks)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { todolistId, tasks }
         } catch (error) {
@@ -71,6 +72,7 @@ export const tasksSlice = createAppSlice({
         try {
           dispatch(setAppStatusAC({ status: "loading" }))
           const task = await tasksApi.createTask(payload)
+          domainTaskSchema.parse(task)
           dispatch(setAppStatusAC({ status: "succeeded" }))
           return { task }
         } catch (error) {
@@ -94,6 +96,7 @@ export const tasksSlice = createAppSlice({
 
         try {
           const task = await tasksApi.updateTask({ todolistId, taskId, model: domainModel })
+          domainTaskSchema.parse(task)
           return { task }
         } catch (error) {
           handleServerError(error, dispatch)
