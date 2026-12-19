@@ -1,6 +1,8 @@
 import { selectThemeMode } from "@/app/app-slice"
 import { useAppSelector } from "@/common/hooks"
 import { getTheme } from "@/common/theme"
+import { type LoginInputs, loginSchema } from "@/features/auth/lib/schemas"
+import { zodResolver } from "@hookform/resolvers/zod"
 import Button from "@mui/material/Button"
 import Checkbox from "@mui/material/Checkbox"
 import FormControl from "@mui/material/FormControl"
@@ -22,7 +24,10 @@ export const Login = () => {
     reset,
     control,
     formState: { errors },
-  } = useForm<LoginInputs>({ defaultValues: { login: "", password: "", rememberMe: false } })
+  } = useForm<LoginInputs>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { login: "", password: "", rememberMe: false },
+  })
 
   const onSubmit: SubmitHandler<LoginInputs> = (data) => {
     console.log(data)
@@ -51,13 +56,6 @@ export const Login = () => {
             <Controller
               name="login"
               control={control}
-              rules={{
-                required: "Login is required",
-                minLength: {
-                  value: 3,
-                  message: "Login must be at least 3 characters long",
-                },
-              }}
               render={({ field, fieldState: { error } }) => (
                 <TextField label="Login" margin="normal" error={!!error} helperText={error?.message} {...field} />
               )}
@@ -65,13 +63,6 @@ export const Login = () => {
             <Controller
               name="password"
               control={control}
-              rules={{
-                required: "Password is required",
-                minLength: {
-                  value: 3,
-                  message: "Password must be at least 3 characters long",
-                },
-              }}
               render={({ field, fieldState: { error } }) => (
                 <TextField label="Password" margin="normal" error={!!error} helperText={error?.message} {...field} />
               )}
@@ -96,10 +87,4 @@ export const Login = () => {
       </form>
     </Grid>
   )
-}
-
-type LoginInputs = {
-  login: string
-  password: string
-  rememberMe: boolean
 }
