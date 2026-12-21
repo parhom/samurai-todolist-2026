@@ -2,6 +2,7 @@ import { changeThemeModeAC, selectAppStatus, selectThemeMode } from "@/app/app-s
 import { useAppDispatch, useAppSelector } from "@/common/hooks"
 import { containerSx } from "@/common/styles"
 import { getTheme } from "@/common/theme"
+import { logoutTC, selectIsLoggedIn } from "@/features/auth/model/auth-slice"
 import LinearProgress from "@mui/material/LinearProgress"
 import AppBar from "@mui/material/AppBar"
 import Toolbar from "@mui/material/Toolbar"
@@ -21,10 +22,15 @@ export const Header = () => {
 
   const theme = getTheme(themeMode)
 
+  const isLoggedIn = useAppSelector(selectIsLoggedIn)
+
   const changeMode = () => {
     dispatch(changeThemeModeAC({ themeMode: themeMode === "light" ? "dark" : "light" }))
   }
 
+  const logOut = () => {
+    dispatch(logoutTC())
+  }
   return (
     <AppBar position="static" sx={{ mb: "30px" }}>
       <Toolbar>
@@ -33,8 +39,7 @@ export const Header = () => {
             <MenuIcon />
           </IconButton>
           <div>
-            <NavButton>Sign in</NavButton>
-            <NavButton>Sign up</NavButton>
+            {isLoggedIn && <NavButton onClick={logOut}>Sign out</NavButton>}
             <NavButton background={theme.palette.primary.dark}>Faq</NavButton>
             <Switch color={"default"} onChange={changeMode} />
           </div>
