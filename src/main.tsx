@@ -5,8 +5,10 @@ import { Provider } from "react-redux"
 import { store } from "./app/store.ts"
 import { BrowserRouter } from "react-router"
 
+const baseUrl = import.meta.env.BASE_URL
+
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
+  <BrowserRouter basename={baseUrl}>
     <Provider store={store}>
       <App />
     </Provider>
