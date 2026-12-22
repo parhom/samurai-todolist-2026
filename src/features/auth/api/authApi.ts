@@ -1,6 +1,6 @@
 import { REFRESH_TOKEN } from "@/common/constants"
 import { instance } from "@/common/instance"
-import type { LoginResponse } from "@/features/auth/api/authApi.types"
+import type { LoginResponse, MeResponse } from "@/features/auth/api/authApi.types"
 import type { LoginInputs } from "@/features/auth/lib/schemas"
 
 export const authApi = {
@@ -14,5 +14,8 @@ export const authApi = {
     return instance.post("/auth/simple/logout", {
       refreshToken: localStorage.getItem(REFRESH_TOKEN),
     })
+  },
+  me() {
+    return instance.get<MeResponse>("/auth/me")
   },
 }

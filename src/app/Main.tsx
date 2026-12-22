@@ -19,7 +19,7 @@ export const Main = () => {
   }
 
   if (!isLoggedIn) {
-    return <Navigate to={Path.Login} />
+    return <Navigate to={"login"} />
   }
 
   return (

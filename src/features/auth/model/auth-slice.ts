@@ -10,7 +10,7 @@ export const authSlice = createAppSlice({
     isLoggedIn: false,
   },
   selectors: {
-    selectIsLoggedIn: (state) => state,
+    selectIsLoggedIn: (state) => state.isLoggedIn,
   },
   reducers: (create) => ({
     loginTC: create.asyncThunk(
@@ -53,9 +53,27 @@ export const authSlice = createAppSlice({
         },
       },
     ),
+    initializeAppTC: create.asyncThunk(
+      async (_, { dispatch, rejectWithValue }) => {
+        try {
+          dispatch(setAppStatusAC({ status: "loading" }))
+          await authApi.me()
+          dispatch(setAppStatusAC({ status: "succeeded" }))
+          return { isLoggedIn: true }
+        } catch (error) {
+          handleServerError(error, dispatch)
+          return rejectWithValue(null)
+        }
+      },
+      {
+        fulfilled: (state, action) => {
+          state.isLoggedIn = action.payload.isLoggedIn
+        },
+      },
+    ),
   }),
 })
 
 export const { selectIsLoggedIn } = authSlice.selectors
-export const { loginTC, logoutTC } = authSlice.actions
+export const { loginTC, logoutTC, initializeAppTC } = authSlice.actions
 export const authReducer = authSlice.reducer
