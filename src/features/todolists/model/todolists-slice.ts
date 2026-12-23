@@ -1,4 +1,5 @@
 import { setAppStatusAC } from "@/app/app-slice"
+import { clearDataAC } from "@/common/actions"
 import type { RequestStatus } from "@/common/types"
 import { createAppSlice, handleServerError } from "@/common/utils"
 import { todolistsApi } from "@/features/todolists/api/todolistsApi"
@@ -109,6 +110,11 @@ export const todolistsSlice = createAppSlice({
       }
     }),
   }),
+  extraReducers: (builder) => {
+    builder.addCase(clearDataAC.type, () => {
+      return []
+    })
+  },
 })
 
 export const { selectTodolists } = todolistsSlice.selectors
@@ -128,3 +134,4 @@ export type DomainTodolist = Todolist & {
   filter: FilterValues
   entityStatus: RequestStatus
 }
+export class createTodolistAC {}
