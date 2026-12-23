@@ -1,4 +1,5 @@
 import { setAppStatusAC } from "@/app/app-slice"
+import { clearDataAC } from "@/common/actions"
 import { AUTH_TOKEN, REFRESH_TOKEN } from "@/common/constants"
 import { createAppSlice, handleServerError } from "@/common/utils"
 import { authApi } from "@/features/auth/api/authApi"
@@ -39,6 +40,7 @@ export const authSlice = createAppSlice({
           dispatch(setAppStatusAC({ status: "loading" }))
           await authApi.logout()
           dispatch(setAppStatusAC({ status: "succeeded" }))
+          dispatch(clearDataAC())
           localStorage.removeItem(AUTH_TOKEN)
           localStorage.removeItem(REFRESH_TOKEN)
           return { isLoggedIn: false }

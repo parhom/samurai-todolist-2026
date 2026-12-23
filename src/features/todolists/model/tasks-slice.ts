@@ -1,4 +1,5 @@
 import { setAppStatusAC } from "@/app/app-slice"
+import { clearDataAC } from "@/common/actions"
 import { createAppSlice, handleServerError } from "@/common/utils"
 import { tasksApi } from "@/features/todolists/api/tasksApi"
 import { type DomainTask, domainTaskSchema, type UpdateTaskModel } from "@/features/todolists/api/tasksApi.types"
@@ -21,6 +22,9 @@ export const tasksSlice = createAppSlice({
       })
       .addCase(deleteTodolistTC.fulfilled, (state, action) => {
         delete state[action.payload.id]
+      })
+      .addCase(clearDataAC.type, () => {
+        return {}
       })
   },
   reducers: (create) => ({
