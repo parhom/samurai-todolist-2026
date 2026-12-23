@@ -3,15 +3,18 @@ import { clearDataAC } from "@/common/actions"
 import { AUTH_TOKEN, REFRESH_TOKEN } from "@/common/constants"
 import { createAppSlice, handleServerError } from "@/common/utils"
 import { authApi } from "@/features/auth/api/authApi"
+import type { MeResponse } from "@/features/auth/api/authApi.types"
 import type { LoginInputs } from "@/features/auth/lib/schemas"
 
 export const authSlice = createAppSlice({
   name: "auth",
   initialState: {
     isLoggedIn: false,
+    userData: {} as MeResponse,
   },
   selectors: {
     selectIsLoggedIn: (state) => state.isLoggedIn,
+    selectUserData: (state) => state.userData,
   },
   reducers: (create) => ({
     loginTC: create.asyncThunk(
@@ -59,9 +62,9 @@ export const authSlice = createAppSlice({
       async (_, { dispatch, rejectWithValue }) => {
         try {
           dispatch(setAppStatusAC({ status: "loading" }))
-          await authApi.me()
+          const res = await authApi.me()
           dispatch(setAppStatusAC({ status: "succeeded" }))
-          return { isLoggedIn: true }
+          return { isLoggedIn: true, userData: res.data }
         } catch (error) {
           handleServerError(error, dispatch)
           return rejectWithValue(null)
@@ -70,12 +73,13 @@ export const authSlice = createAppSlice({
       {
         fulfilled: (state, action) => {
           state.isLoggedIn = action.payload.isLoggedIn
+          state.userData = action.payload.userData
         },
       },
     ),
   }),
 })
 
-export const { selectIsLoggedIn } = authSlice.selectors
+export const { selectIsLoggedIn, selectUserData } = authSlice.selectors
 export const { loginTC, logoutTC, initializeAppTC } = authSlice.actions
 export const authReducer = authSlice.reducer
